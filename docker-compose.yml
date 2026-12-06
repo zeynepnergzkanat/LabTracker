@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: LabTrackerDb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d LabTrackerDb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./LabTracker.Api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=LabTrackerDb;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}"
+      Jwt__Key: ${JWT_KEY:-gelistirme-icin-degistirin-en-az-32-karakter-olmali}
+      App__PublicBaseUrl: http://localhost:3000
+      # Gerçek SMTP (değerler .env dosyasından gelir)
+      Email__Host: ${EMAIL_HOST:-smtp.gmail.com}
+      Email__Port: ${EMAIL_PORT:-587}
+      Email__User: ${EMAIL_USER:-}
+      Email__Password: ${EMAIL_PASSWORD:-}
+      Email__From: ${EMAIL_USER:-}
+      Email__FromName: Örnek Laboratuvar
+      # Örnek başvuruların müşteri e-postası (rapor indirme kodu bu adrese gider)
+      Seed__CustomerEmail: ${SEED_CUSTOMER_EMAIL:-}
+    volumes:
+      - uploads:/app/uploads
+    ports:
+      - "5000:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./labtracker-web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:5000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  uploads:
