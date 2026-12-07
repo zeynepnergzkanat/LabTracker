@@ -13,6 +13,7 @@ import { formatDate } from "@/lib/labels";
 import { saveBlob } from "@/lib/download";
 import type { TrackingStatus } from "@/types";
 import StatusBadge from "@/components/StatusBadge";
+import StatusSteps from "@/components/StatusSteps";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 
@@ -142,6 +143,10 @@ export default function LookupPage() {
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold">{result.trackingNumber}</h2>
             <StatusBadge status={result.status} />
+          </div>
+
+          <div className="mb-6">
+            <StatusSteps status={result.status} />
           </div>
 
           <dl className="mb-4 grid gap-2 text-sm sm:grid-cols-2">

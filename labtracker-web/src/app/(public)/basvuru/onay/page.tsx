@@ -1,14 +1,27 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import Button from "@/components/ui/Button";
 
 function Confirmation() {
   const params = useSearchParams();
   const no = params.get("no");
   const address = params.get("address");
   const instructions = params.get("instructions");
+  const [copied, setCopied] = useState(false);
+
+  async function copyNumber() {
+    if (!no) return;
+    try {
+      await navigator.clipboard.writeText(no);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Kopyalama izni yoksa kullanıcı numarayı elle kopyalayabilir
+    }
+  }
 
   if (!no) {
     return (
@@ -32,7 +45,12 @@ function Confirmation() {
       </p>
 
       <p className="text-sm text-slate-500">Takip numaranız</p>
-      <p className="mb-5 text-3xl font-bold tracking-wide">{no}</p>
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <p className="text-3xl font-bold tracking-wide">{no}</p>
+        <Button variant="secondary" onClick={copyNumber}>
+          {copied ? "Kopyalandı ✓" : "Kopyala"}
+        </Button>
+      </div>
 
       <h2 className="mb-1 font-semibold">Numune gönderim adresi</h2>
       <p className="mb-4 whitespace-pre-line text-sm">{address}</p>
