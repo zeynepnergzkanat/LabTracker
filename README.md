@@ -135,6 +135,3 @@ Başvuru Alındı ─┬─> Numune Bekleniyor ─> Numune Teslim Alındı ─> 
 
 Yerel çalıştırmada API'nin CORS ayarı yalnızca `http://localhost:3000` adresine izin verir.
 
-## Testler (bonus)
-
-- Arayüz: `cd labtracker-web && npm test`
